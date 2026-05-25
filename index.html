@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>내 독서 자리는 어디?</title>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --lime: #bdd470;
+    --green: #7b9a65;
+    --cream: #fffddb;
+    --dark-green: #4a6741;
+    --soft-lime: #d6e89a;
+    --muted: #9db87a;
+    --text: #3a4f2e;
+    --sub-text: #8faa72;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: var(--cream);
+    font-family: 'Gaegu', cursive;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Background pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(189,212,112,0.18) 0%, transparent 40%),
+      radial-gradient(circle at 85% 75%, rgba(123,154,101,0.15) 0%, transparent 40%),
+      radial-gradient(circle at 50% 50%, rgba(255,253,219,0) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Floating clovers bg */
+  .bg-clovers {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .bg-clover {
+    position: absolute;
+    opacity: 0.07;
+    animation: floatClover linear infinite;
+  }
+
+  @keyframes floatClover {
+    0% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-18px) rotate(20deg); }
+    100% { transform: translateY(0) rotate(0deg); }
+  }
+
+  /* Wrapper */
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ---- SCREEN SYSTEM ---- */
+  .screen { display: none; width: 100%; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; }
+
+  /* ---- START SCREEN ---- */
+  #start-screen {
+    justify-content: center;
+    min-height: 90vh;
+    text-align: center;
+    gap: 0;
+    animation: fadeInUp 0.7s ease both;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .start-clover {
+    margin-bottom: 8px;
+    animation: bounceSlow 3s ease-in-out infinite;
+  }
+
+  @keyframes bounceSlow {
+    0%,100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-12px) rotate(5deg); }
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--lime);
+    color: var(--dark-green);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 4px 16px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+    letter-spacing: 0.5px;
+  }
+
+  .start-title {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--dark-green);
+    margin-bottom: 10px;
+  }
+
+  .start-title span {
+    color: var(--green);
+  }
+
+  .start-desc {
+    font-size: 17px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 32px;
+  }
+
+  .start-desc strong {
+    color: var(--green);
+  }
+
+  .btn-start {
+    background: var(--dark-green);
+    color: var(--cream);
+    font-family: 'Gaegu', cursive;
+    font-size: 20px;
+    font-weight: 700;
+    padding: 14px 44px;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #3a4f2e88;
+    transition: transform 0.12s, box-shadow 0.12s;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-start:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 0 #3a4f2e88;
+  }
+
+  .btn-start:active {
+    transform: translateY(2px);
+    box-shadow: 0 3px 0 #3a4f2e88;
+  }
+
+  /* ---- QUIZ SCREEN ---- */
+  #quiz-screen { gap: 0; }
+
+  .progress-area {
+    width: 100%;
+    margin-bottom: 24px;
+    animation: fadeInUp 0.5s ease both;
+  }
+
+  .progress-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .progress-label {
+    font-size: 15px;
+    color: var(--green);
+    font-weight: 700;
+  }
+
+  .clover-row {
+    display: flex;
+    gap: 6px;
+  }
+
+  .clover-pip {
+    transition: opacity 0.3s;
+  }
+
+  .clover-pip.done { opacity: 1; }
+  .clover-pip.active { opacity: 1; animation: pulsePip 1s ease-in-out infinite; }
+  .clover-pip.empty { opacity: 0.22; }
+
+  @keyframes pulsePip {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.25); }
+  }
+
+  .progress-bar-track {
+    width: 100%;
+    height: 7px;
+    background: rgba(123,154,101,0.2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--lime), var(--green));
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+
+  .question-card {
+    width: 100%;
+    background: white;
+    border-radius: 28px;
+    padding: 30px 24px 26px;
+    box-shadow: 0 8px 32px rgba(74,103,65,0.10), 0 2px 0 var(--lime);
+    margin-bottom: 20px;
+    animation: cardIn 0.45s cubic-bezier(.4,0,.2,1) both;
+    border: 2px solid rgba(189,212,112,0.35);
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: scale(0.96) translateY(16px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .q-number {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--lime);
+    background: rgba(189,212,112,0.18);
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 99px;
+    margin-bottom: 12px;
+  }
+
+  .q-text {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.55;
+    color: var(--dark-green);
+  }
+
+  .options-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    animation: cardIn 0.5s 0.08s cubic-bezier(.4,0,.2,1) both;
+  }
+
+  .option-btn {
+    width: 100%;
+    background: white;
+    border: 2px solid rgba(189,212,112,0.45);
+    border-radius: 18px;
+    padding: 15px 18px;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'Gaegu', cursive;
+    font-size: 17px;
+    color: var(--text);
+    line-height: 1.55;
+    transition: background 0.18s, border-color 0.18s, transform 0.14s, box-shadow 0.18s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-btn::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 5px;
+    background: var(--lime);
+    border-radius: 4px 0 0 4px;
+    opacity: 0;
+    transition: opacity 0.18s;
+  }
+
+  .option-btn:hover {
+    background: rgba(189,212,112,0.12);
+    border-color: var(--lime);
+    transform: translateX(4px);
+    box-shadow: 0 4px 16px rgba(123,154,101,0.13);
+  }
+
+  .option-btn:hover::before { opacity: 1; }
+
+  .option-btn.selected {
+    background: rgba(189,212,112,0.22);
+    border-color: var(--green);
+    transform: translateX(4px);
+    box-shadow: 0 4px 16px rgba(123,154,101,0.18);
+  }
+
+  .option-btn.selected::before { opacity: 1; background: var(--green); }
+
+  .option-main {
+    display: block;
+    font-weight: 700;
+  }
+
+  .option-sub {
+    display: block;
+    color: var(--sub-text);
+    font-size: 15px;
+    margin-top: 1px;
+  }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 6px;
+    gap: 10px;
+    animation: fadeInUp 0.5s 0.15s ease both;
+  }
+
+  .btn-nav {
+    flex: 1;
+    padding: 13px 0;
+    border-radius: 999px;
+    font-family: 'Gaegu', cursive;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+
+  .btn-prev {
+    background: rgba(123,154,101,0.12);
+    color: var(--green);
+    border: 2px solid rgba(123,154,101,0.25);
+  }
+
+  .btn-prev:hover { background: rgba(123,154,101,0.2); }
+
+  .btn-next {
+    background: var(--dark-green);
+    color: var(--cream);
+    box-shadow: 0 5px 0 #3a4f2e66;
+  }
+
+  .btn-next:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #3a4f2e66; }
+  .btn-next:active { transform: translateY(1px); box-shadow: 0 3px 0 #3a4f2e66; }
+  .btn-next:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* ---- RESULT SCREEN ---- */
+  #result-screen {
+    min-height: 90vh;
+    justify-content: center;
+    text-align: center;
+    gap: 0;
+    animation: fadeInUp 0.7s ease both;
+  }
+
+  .result-card {
+    width: 100%;
+    background: white;
+    border-radius: 32px;
+    padding: 36px 26px 32px;
+    box-shadow: 0 12px 48px rgba(74,103,65,0.13);
+    border: 2px solid rgba(189,212,112,0.4);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--lime), var(--green), var(--lime));
+  }
+
+  .result-type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(189,212,112,0.25);
+    border: 1.5px solid var(--lime);
+    color: var(--dark-green);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 16px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+    letter-spacing: 0.3px;
+  }
+
+  .result-illust {
+    margin: 0 auto 20px;
+    width: 160px;
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: floatIllust 4s ease-in-out infinite;
+  }
+
+  @keyframes floatIllust {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .result-seat-name {
+    font-size: 15px;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .result-title {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--dark-green);
+    line-height: 1.35;
+    margin-bottom: 16px;
+  }
+
+  .result-desc {
+    font-size: 17px;
+    color: #5a7a50;
+    line-height: 1.75;
+    margin-bottom: 24px;
+  }
+
+  .result-divider {
+    width: 48px;
+    height: 3px;
+    background: var(--lime);
+    border-radius: 99px;
+    margin: 0 auto 20px;
+  }
+
+  .result-genre-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .result-genre {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--dark-green);
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+
+  .result-librarian {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, rgba(189,212,112,0.22), rgba(123,154,101,0.15));
+    border: 1.5px dashed var(--green);
+    border-radius: 16px;
+    padding: 12px 20px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--dark-green);
+    line-height: 1.4;
+  }
+
+  .btn-retry {
+    margin-top: 20px;
+    background: var(--dark-green);
+    color: var(--cream);
+    font-family: 'Gaegu', cursive;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 14px 40px;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #3a4f2e66;
+    transition: all 0.15s;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-retry:hover { transform: translateY(-3px); box-shadow: 0 9px 0 #3a4f2e66; }
+  .btn-retry:active { transform: translateY(2px); box-shadow: 0 3px 0 #3a4f2e66; }
+
+  /* Confetti */
+  .confetti-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    overflow: hidden;
+  }
+
+  .conf {
+    position: absolute;
+    top: -40px;
+    animation: confettiFall linear forwards;
+    will-change: transform, opacity;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Background floating clovers -->
+<div class="bg-clovers" id="bgClovers"></div>
+
+<!-- Confetti -->
+<div class="confetti-container" id="confettiContainer"></div>
+
+<div class="wrapper">
+
+  <!-- START SCREEN -->
+  <div class="screen active" id="start-screen">
+    <div class="start-clover">
+      <svg width="90" height="90" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="45" cy="25" rx="18" ry="18" fill="#bdd470" opacity="0.85"/>
+        <ellipse cx="45" cy="65" rx="18" ry="18" fill="#bdd470" opacity="0.85"/>
+        <ellipse cx="25" cy="45" rx="18" ry="18" fill="#7b9a65" opacity="0.80"/>
+        <ellipse cx="65" cy="45" rx="18" ry="18" fill="#7b9a65" opacity="0.80"/>
+        <rect x="43" y="43" width="4" height="30" rx="2" fill="#4a6741"/>
+        <ellipse cx="45" cy="25" rx="7" ry="5" fill="#d6e89a" opacity="0.5"/>
+        <ellipse cx="25" cy="45" rx="5" ry="7" fill="#d6e89a" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="badge">독서 취향 테스트</div>
+    <h1 class="start-title">내 독서 자리는<br><span>어디?</span></h1>
+    <p class="start-desc">
+      교실 어디에 앉아야 가장 잘 어울릴까?<br>
+      <strong>5개의 질문</strong>으로 나의 독서 스타일을 찾아봐!
+    </p>
+    <button class="btn-start" onclick="startQuiz()">테스트 시작하기</button>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div class="screen" id="quiz-screen">
+    <div class="progress-area">
+      <div class="progress-top">
+        <span class="progress-label" id="progressLabel">1 / 5</span>
+        <div class="clover-row" id="cloverRow"></div>
+      </div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progressBarFill" style="width:20%"></div>
+      </div>
+    </div>
+
+    <div class="question-card" id="questionCard">
+      <span class="q-number" id="qNumber">Q1</span>
+      <p class="q-text" id="qText"></p>
+    </div>
+
+    <div class="options-list" id="optionsList"></div>
+
+    <div class="nav-row">
+      <button class="btn-nav btn-prev" id="btnPrev" onclick="prevQuestion()">이전</button>
+      <button class="btn-nav btn-next" id="btnNext" onclick="nextQuestion()" disabled>다음</button>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div class="screen" id="result-screen">
+    <div class="result-card">
+      <div class="result-type-badge">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><ellipse cx="7" cy="3.5" rx="3" ry="3" fill="#bdd470"/><ellipse cx="7" cy="10.5" rx="3" ry="3" fill="#bdd470"/><ellipse cx="3.5" cy="7" rx="3" ry="3" fill="#7b9a65"/><ellipse cx="10.5" cy="7" rx="3" ry="3" fill="#7b9a65"/></svg>
+        나의 독서 자리 유형
+      </div>
+
+      <div class="result-illust" id="resultIllust"></div>
+
+      <p class="result-seat-name" id="resultSeatName"></p>
+      <h2 class="result-title" id="resultTitle"></h2>
+      <p class="result-desc" id="resultDesc"></p>
+
+      <div class="result-divider"></div>
+
+      <p class="result-genre-label">추천 도서 장르</p>
+      <p class="result-genre" id="resultGenre"></p>
+
+      <div class="result-librarian">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><ellipse cx="10" cy="5" rx="4" ry="4" fill="#7b9a65" opacity="0.7"/><path d="M2 17c0-4 3.6-6 8-6s8 2 8 6" stroke="#7b9a65" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+        사서 선생님께 추천 도서를 물어보세요!
+      </div>
+    </div>
+
+    <button class="btn-retry" onclick="resetQuiz()">다시 테스트하기</button>
+  </div>
+
+</div>
+
+<script>
+  // ---- DATA ----
+  const questions = [
+    {
+      text: "아침에 교실에 가장 먼저 들어왔어. 가장 먼저 눈에 들어오는 곳은 어디?",
+      options: [
+        { main: "칠판에 새로 적힌 수행평가 일정", sub: "이번주부터 미리 준비하자!", type: "a" },
+        { main: "먼저 와서 이야기하는 친구들", sub: "뭐야, 무슨 이야기를 하는 거지?", type: "b" },
+        { main: "내 책상 위에 놓인 음료수", sub: "앗, 누군가가 선물했나?", type: "c" },
+        { main: "햇빛이 비치는 교실 풍경", sub: "아무도 없는 풍경이 좋아", type: "d" }
+      ]
+    },
+    {
+      text: "수업이 끝나고 쉬는 시간이 되었어. 가장 먼저 하는 행동은?",
+      options: [
+        { main: "수업 내용을 다시 생각해.", sub: "방금 그 내용은 이해가 잘 안 되었는데?", type: "a" },
+        { main: "짧은 시간이지만 체육관으로!", sub: "난 운동이 좋아", type: "b" },
+        { main: "친구들과 수다 떨거나, 같이 게임하기!", sub: "지난 시간에 하던 걸 이어서...", type: "c" },
+        { main: "공상에 빠지는 편", sub: "당장 학교를 나가게 된다면...", type: "e" }
+      ]
+    },
+    {
+      text: "가장 기다린 점심시간! 점심을 맛있게 먹고 시간이 남았어. 5교시 전까지 뭘 할까?",
+      options: [
+        { main: "아까 게시판에 걸린 포스터를 자세히 보러갈까?", sub: "", type: "a" },
+        { main: "친구들과 운동장을 몇 바퀴 산책할까?", sub: "", type: "b" },
+        { main: "정문쪽에 장미가 예쁘게 핀 걸 보러갈까?", sub: "", type: "d" },
+        { main: "오늘은 도서관에 가볼까?", sub: "", type: "e" }
+      ]
+    },
+    {
+      text: "드디어 학교가 끝났어! 집에 가는 길에 가장 먼저 보이는 것은?",
+      options: [
+        { main: "학교 앞 가게의 홍보 포스터", sub: "토스트가 새로 나왔대!", type: "a" },
+        { main: "어제 친구들과 같이 간 카페", sub: "에이드가 맛있었어", type: "c" },
+        { main: "구름 한 점 없이 파란 하늘", sub: "놀러가고 싶은 날씨야", type: "d" },
+        { main: "여기저기 붙은 선거 포스터", sub: "선거철인가봐", type: "e" }
+      ]
+    },
+    {
+      text: "학교에 학원까지, 이제 하루가 끝나가. 씻고 침대에 누워서 가장 먼저 하는 일은?",
+      options: [
+        { main: "빼먹은 게 생각나 벌떡 일어나기", sub: "으악!", type: "b" },
+        { main: "친구들의 SNS 정독하기", sub: "밀린 디엠 답장도", type: "c" },
+        { main: "포근한 이불에 몸을 맡기기", sub: "...쿨쿨", type: "d" },
+        { main: "오늘 왜 그런 말을 했지?! 후회하기", sub: "", type: "e" }
+      ]
+    }
+  ];
+
+  const results = {
+    a: {
+      seatName: "교탁 바로 앞자리",
+      title: "정보를 놓치지 않는\n지식 수집가",
+      desc: "정보가 중요한 유형이구나! 새로운 것을 배우고 정리하는 데서 즐거움을 느끼는 스타일이야.",
+      genre: "일반 교양서, 실용 도서",
+      illust: `<svg width="150" height="130" viewBox="0 0 150 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Blackboard -->
+        <rect x="20" y="10" width="110" height="70" rx="6" fill="#4a6741"/>
+        <rect x="26" y="16" width="98" height="58" rx="3" fill="#5a7a51"/>
+        <!-- Chalk text lines -->
+        <line x1="36" y1="32" x2="114" y2="32" stroke="#fffddb" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+        <line x1="36" y1="44" x2="98" y2="44" stroke="#fffddb" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+        <line x1="36" y1="56" x2="106" y2="56" stroke="#fffddb" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+        <line x1="36" y1="64" x2="88" y2="64" stroke="#bdd470" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+        <!-- Chalk tray -->
+        <rect x="20" y="78" width="110" height="8" rx="3" fill="#3a4f2e"/>
+        <!-- Chalk -->
+        <rect x="55" y="79" width="18" height="5" rx="2.5" fill="#fffddb"/>
+        <rect x="80" y="79" width="14" height="5" rx="2.5" fill="#d6e89a"/>
+        <!-- Desk in front -->
+        <rect x="30" y="95" width="90" height="12" rx="4" fill="#bdd470" opacity="0.85"/>
+        <rect x="45" y="107" width="8" height="16" rx="3" fill="#7b9a65"/>
+        <rect x="97" y="107" width="8" height="16" rx="3" fill="#7b9a65"/>
+        <!-- Book on desk -->
+        <rect x="55" y="88" width="24" height="14" rx="2" fill="#fffddb" stroke="#7b9a65" stroke-width="1.5"/>
+        <line x1="67" y1="88" x2="67" y2="102" stroke="#bdd470" stroke-width="1.2"/>
+        <!-- Star sparkle -->
+        <circle cx="118" cy="20" r="3" fill="#bdd470" opacity="0.7"/>
+        <circle cx="32" cy="75" r="2" fill="#d6e89a" opacity="0.6"/>
+      </svg>`
+    },
+    b: {
+      seatName: "뒷문 바로 옆자리",
+      title: "언제든 튀어나갈 준비!\n역동적인 행동파",
+      desc: "활동적이고 역동적인 생활을 좋아하는 것 같아. 흥미롭고 반전이 있는 이야기에 금방 빠져들 스타일이야!",
+      genre: "흥미롭고 반전이 있는 책",
+      illust: `<svg width="150" height="130" viewBox="0 0 150 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Door frame -->
+        <rect x="85" y="15" width="48" height="100" rx="5" fill="#d6e89a" stroke="#7b9a65" stroke-width="2"/>
+        <!-- Door panel -->
+        <rect x="90" y="20" width="38" height="90" rx="4" fill="#bdd470" opacity="0.5"/>
+        <!-- Door handle -->
+        <circle cx="93" cy="68" r="4" fill="#4a6741"/>
+        <!-- Door window -->
+        <rect x="97" y="28" width="22" height="18" rx="3" fill="#fffddb" stroke="#7b9a65" stroke-width="1.2" opacity="0.8"/>
+        <!-- Desk beside door -->
+        <rect x="18" y="80" width="58" height="12" rx="4" fill="#bdd470" opacity="0.85"/>
+        <rect x="28" y="92" width="8" height="20" rx="3" fill="#7b9a65"/>
+        <rect x="60" y="92" width="8" height="20" rx="3" fill="#7b9a65"/>
+        <!-- Book bag on desk -->
+        <rect x="32" y="66" width="32" height="22" rx="5" fill="#7b9a65" opacity="0.8"/>
+        <rect x="40" y="62" width="16" height="8" rx="3" fill="#4a6741" opacity="0.7"/>
+        <circle cx="48" cy="77" r="3" fill="#bdd470"/>
+        <!-- Speed lines -->
+        <line x1="14" y1="50" x2="38" y2="50" stroke="#bdd470" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+        <line x1="10" y1="58" x2="30" y2="58" stroke="#bdd470" stroke-width="1.5" stroke-linecap="round" opacity="0.35"/>
+        <line x1="16" y1="42" x2="32" y2="42" stroke="#d6e89a" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+      </svg>`
+    },
+    c: {
+      seatName: "교실 중앙 자리",
+      title: "사람이 좋아,\n사교적인 관계 중심형",
+      desc: "사교적이고 사람을 좋아하는 유형인 것 같아! 책에서도 사람 냄새나는 이야기를 좋아할 거야.",
+      genre: "인간적이고 현실감 있는 소설",
+      illust: `<svg width="150" height="130" viewBox="0 0 150 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Center desk cluster -->
+        <!-- Desk 1 (top-left) -->
+        <rect x="18" y="30" width="48" height="36" rx="6" fill="#bdd470" opacity="0.75"/>
+        <!-- Desk 2 (top-right) -->
+        <rect x="82" y="30" width="48" height="36" rx="6" fill="#bdd470" opacity="0.75"/>
+        <!-- Desk 3 (bottom center) -->
+        <rect x="50" y="80" width="48" height="36" rx="6" fill="#bdd470" opacity="0.75"/>
+        <!-- Person 1 -->
+        <circle cx="42" cy="24" r="9" fill="#7b9a65"/>
+        <circle cx="42" cy="22" r="5" fill="#d6e89a"/>
+        <!-- Person 2 -->
+        <circle cx="106" cy="24" r="9" fill="#7b9a65"/>
+        <circle cx="106" cy="22" r="5" fill="#d6e89a"/>
+        <!-- Person 3 (center bottom) -->
+        <circle cx="74" cy="76" r="9" fill="#4a6741"/>
+        <circle cx="74" cy="74" r="5" fill="#bdd470"/>
+        <!-- Chat bubble -->
+        <ellipse cx="74" cy="50" rx="18" ry="10" fill="#fffddb" stroke="#7b9a65" stroke-width="1.5"/>
+        <polygon points="74,60 70,65 80,62" fill="#fffddb" stroke="#7b9a65" stroke-width="1"/>
+        <!-- dots in bubble -->
+        <circle cx="66" cy="50" r="2" fill="#7b9a65"/>
+        <circle cx="74" cy="50" r="2" fill="#7b9a65"/>
+        <circle cx="82" cy="50" r="2" fill="#7b9a65"/>
+        <!-- Books on desk 3 -->
+        <rect x="58" y="84" width="10" height="14" rx="2" fill="#7b9a65"/>
+        <rect x="70" y="84" width="10" height="14" rx="2" fill="#4a6741"/>
+      </svg>`
+    },
+    d: {
+      seatName: "교실 뒤쪽 창문 옆자리",
+      title: "바깥을 꿈꾸는\n조용한 감성파",
+      desc: "바깥 풍경 보는 걸 좋아하는 걸까? 조용히 나만의 세계에 빠져드는 힐링 독서가 잘 어울려.",
+      genre: "잔잔한 힐링이 있는 책",
+      illust: `<svg width="150" height="130" viewBox="0 0 150 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Window frame -->
+        <rect x="70" y="8" width="68" height="80" rx="6" fill="#fffddb" stroke="#7b9a65" stroke-width="2.5"/>
+        <!-- Sky -->
+        <rect x="75" y="13" width="58" height="70" rx="4" fill="#d6e89a" opacity="0.5"/>
+        <!-- Clouds -->
+        <ellipse cx="95" cy="30" rx="14" ry="9" fill="white" opacity="0.85"/>
+        <ellipse cx="112" cy="28" rx="10" ry="7" fill="white" opacity="0.85"/>
+        <!-- Sun -->
+        <circle cx="122" cy="22" r="8" fill="#bdd470" opacity="0.8"/>
+        <!-- Window cross -->
+        <line x1="104" y1="13" x2="104" y2="83" stroke="#7b9a65" stroke-width="2"/>
+        <line x1="75" y1="48" x2="133" y2="48" stroke="#7b9a65" stroke-width="2"/>
+        <!-- Tree outside -->
+        <ellipse cx="88" cy="62" rx="10" ry="12" fill="#7b9a65" opacity="0.6"/>
+        <rect x="86" y="72" width="4" height="10" rx="2" fill="#4a6741" opacity="0.5"/>
+        <!-- Desk near window -->
+        <rect x="8" y="90" width="68" height="12" rx="4" fill="#bdd470" opacity="0.85"/>
+        <rect x="18" y="102" width="8" height="18" rx="3" fill="#7b9a65"/>
+        <rect x="58" y="102" width="8" height="18" rx="3" fill="#7b9a65"/>
+        <!-- Book open on desk -->
+        <rect x="22" y="80" width="40" height="16" rx="3" fill="#fffddb" stroke="#7b9a65" stroke-width="1.5"/>
+        <line x1="42" y1="80" x2="42" y2="96" stroke="#bdd470" stroke-width="1.2"/>
+        <!-- Small clover on window sill -->
+        <ellipse cx="72" cy="88" rx="4" ry="4" fill="#bdd470" opacity="0.6"/>
+        <ellipse cx="72" cy="96" rx="4" ry="4" fill="#bdd470" opacity="0.6"/>
+        <ellipse cx="64" cy="92" rx="4" ry="4" fill="#7b9a65" opacity="0.55"/>
+        <ellipse cx="80" cy="92" rx="4" ry="4" fill="#7b9a65" opacity="0.55"/>
+      </svg>`
+    },
+    e: {
+      seatName: "스탠딩 책상 자리",
+      title: "교실을 내려다보는\n사색하는 철학자",
+      desc: "교실 전체를 바라보며 사색에 빠지는 걸 좋아하는 것 같아. 넓은 시야로 세상을 생각하는 독서가 어울려.",
+      genre: "인문 / 사회 과학 책",
+      illust: `<svg width="150" height="130" viewBox="0 0 150 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Standing desk legs -->
+        <rect x="40" y="70" width="70" height="10" rx="4" fill="#7b9a65"/>
+        <rect x="48" y="80" width="6" height="40" rx="3" fill="#4a6741"/>
+        <rect x="96" y="80" width="6" height="40" rx="3" fill="#4a6741"/>
+        <!-- Adjustable pole -->
+        <rect x="72" y="30" width="6" height="44" rx="3" fill="#bdd470"/>
+        <!-- Desk top surface -->
+        <rect x="30" y="22" width="90" height="14" rx="5" fill="#bdd470" opacity="0.9" stroke="#7b9a65" stroke-width="1.5"/>
+        <!-- Books stacked on desk -->
+        <rect x="44" y="14" width="16" height="10" rx="2" fill="#7b9a65" opacity="0.85"/>
+        <rect x="46" y="8" width="12" height="8" rx="2" fill="#4a6741" opacity="0.7"/>
+        <!-- Laptop on desk -->
+        <rect x="78" y="12" width="32" height="12" rx="2" fill="#fffddb" stroke="#7b9a65" stroke-width="1.5"/>
+        <rect x="75" y="22" width="38" height="4" rx="1" fill="#d6e89a" opacity="0.7"/>
+        <!-- Screen content lines -->
+        <line x1="82" y1="16" x2="104" y2="16" stroke="#bdd470" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+        <line x1="82" y1="20" x2="98" y2="20" stroke="#bdd470" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+        <!-- Person standing (silhouette) -->
+        <circle cx="130" cy="48" r="10" fill="#7b9a65" opacity="0.7"/>
+        <path d="M122 70 Q130 58 138 70 Q130 65 122 70" fill="#7b9a65" opacity="0.6"/>
+        <!-- Thought bubble -->
+        <ellipse cx="110" cy="30" rx="16" ry="10" fill="#fffddb" stroke="#bdd470" stroke-width="1.5"/>
+        <circle cx="118" cy="40" r="3" fill="#fffddb" stroke="#bdd470" stroke-width="1"/>
+        <circle cx="123" cy="46" r="2" fill="#fffddb" stroke="#bdd470" stroke-width="1"/>
+        <!-- Dots in thought -->
+        <circle cx="102" cy="30" r="2" fill="#7b9a65" opacity="0.5"/>
+        <circle cx="110" cy="30" r="2" fill="#7b9a65" opacity="0.5"/>
+        <circle cx="118" cy="30" r="2" fill="#7b9a65" opacity="0.5"/>
+      </svg>`
+    }
+  };
+
+  // ---- STATE ----
+  let currentQ = 0;
+  let answers = new Array(5).fill(null);
+
+  // ---- INIT BG ----
+  function initBgClovers() {
+    const container = document.getElementById('bgClovers');
+    const positions = [
+      {x:5, y:5, s:60, delay:0, dur:7},
+      {x:80, y:10, s:45, delay:1.5, dur:9},
+      {x:90, y:55, s:70, delay:0.5, dur:11},
+      {x:10, y:70, s:50, delay:2, dur:8},
+      {x:50, y:85, s:40, delay:3, dur:10},
+      {x:30, y:40, s:55, delay:1, dur:12}
+    ];
+    positions.forEach(p => {
+      const el = document.createElement('div');
+      el.className = 'bg-clover';
+      el.style.cssText = `left:${p.x}%;top:${p.y}%;width:${p.s}px;height:${p.s}px;animation-duration:${p.dur}s;animation-delay:-${p.delay}s;`;
+      el.innerHTML = `<svg width="${p.s}" height="${p.s}" viewBox="0 0 60 60" fill="none">
+        <ellipse cx="30" cy="15" rx="13" ry="13" fill="#7b9a65"/>
+        <ellipse cx="30" cy="45" rx="13" ry="13" fill="#7b9a65"/>
+        <ellipse cx="15" cy="30" rx="13" ry="13" fill="#bdd470"/>
+        <ellipse cx="45" cy="30" rx="13" ry="13" fill="#bdd470"/>
+        <rect x="28" y="28" width="4" height="20" rx="2" fill="#4a6741"/>
+      </svg>`;
+      container.appendChild(el);
+    });
+  }
+
+  // ---- CLOVER PIPS ----
+  function buildCloverPips() {
+    const row = document.getElementById('cloverRow');
+    row.innerHTML = '';
+    for (let i = 0; i < 5; i++) {
+      const cls = i < currentQ ? 'done' : i === currentQ ? 'active' : 'empty';
+      const color = i < currentQ ? '#7b9a65' : i === currentQ ? '#bdd470' : '#bdd470';
+      row.innerHTML += `<svg class="clover-pip ${cls}" width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <ellipse cx="10" cy="5" rx="4.5" ry="4.5" fill="${color}"/>
+        <ellipse cx="10" cy="15" rx="4.5" ry="4.5" fill="${color}"/>
+        <ellipse cx="5" cy="10" rx="4.5" ry="4.5" fill="${color}" opacity="0.75"/>
+        <ellipse cx="15" cy="10" rx="4.5" ry="4.5" fill="${color}" opacity="0.75"/>
+      </svg>`;
+    }
+  }
+
+  // ---- RENDER QUESTION ----
+  function renderQuestion() {
+    const q = questions[currentQ];
+    document.getElementById('progressLabel').textContent = `${currentQ + 1} / 5`;
+    document.getElementById('progressBarFill').style.width = `${((currentQ + 1) / 5) * 100}%`;
+    document.getElementById('qNumber').textContent = `Q${currentQ + 1}`;
+    document.getElementById('qText').textContent = q.text;
+    buildCloverPips();
+
+    // re-trigger card animation
+    const card = document.getElementById('questionCard');
+    card.style.animation = 'none';
+    card.offsetHeight;
+    card.style.animation = '';
+
+    const list = document.getElementById('optionsList');
+    list.style.animation = 'none';
+    list.offsetHeight;
+    list.style.animation = '';
+
+    list.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn' + (answers[currentQ] === i ? ' selected' : '');
+      btn.innerHTML = `<span class="option-main">${opt.main}</span>${opt.sub ? `<span class="option-sub">(${opt.sub})</span>` : ''}`;
+      btn.addEventListener('click', () => selectOption(i));
+      list.appendChild(btn);
+    });
+
+    document.getElementById('btnPrev').style.opacity = currentQ === 0 ? '0.4' : '1';
+    document.getElementById('btnPrev').disabled = currentQ === 0;
+    document.getElementById('btnNext').disabled = answers[currentQ] === null;
+    document.getElementById('btnNext').textContent = currentQ === 4 ? '결과 보기' : '다음';
+  }
+
+  function selectOption(i) {
+    answers[currentQ] = i;
+    document.querySelectorAll('.option-btn').forEach((b, idx) => {
+      b.classList.toggle('selected', idx === i);
+    });
+    document.getElementById('btnNext').disabled = false;
+  }
+
+  function prevQuestion() {
+    if (currentQ === 0) return;
+    currentQ--;
+    renderQuestion();
+  }
+
+  function nextQuestion() {
+    if (answers[currentQ] === null) return;
+    if (currentQ < 4) {
+      currentQ++;
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  // ---- CALCULATE RESULT ----
+  function calculateResult() {
+    const tally = {};
+    answers.forEach((ansIdx, qIdx) => {
+      const type = questions[qIdx].options[ansIdx].type;
+      tally[type] = (tally[type] || 0) + 1;
+    });
+    const maxVal = Math.max(...Object.values(tally));
+    const winners = Object.keys(tally).filter(k => tally[k] === maxVal);
+    return winners[Math.floor(Math.random() * winners.length)];
+  }
+
+  // ---- SHOW RESULT ----
+  function showResult() {
+    const type = calculateResult();
+    const r = results[type];
+
+    document.getElementById('resultSeatName').textContent = r.seatName;
+    document.getElementById('resultTitle').textContent = r.title;
+    document.getElementById('resultDesc').textContent = r.desc;
+    document.getElementById('resultGenre').textContent = r.genre;
+    document.getElementById('resultIllust').innerHTML = r.illust;
+
+    switchScreen('result-screen');
+    launchConfetti();
+  }
+
+  // ---- SCREEN SWITCH ----
+  function switchScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function startQuiz() {
+    currentQ = 0;
+    answers = new Array(5).fill(null);
+    renderQuestion();
+    switchScreen('quiz-screen');
+  }
+
+  function resetQuiz() {
+    clearConfetti();
+    switchScreen('start-screen');
+  }
+
+  // ---- CONFETTI ----
+  function launchConfetti() {
+    const container = document.getElementById('confettiContainer');
+    container.innerHTML = '';
+    for (let i = 0; i < 28; i++) {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'conf';
+        const x = Math.random() * 100;
+        const dur = 1.8 + Math.random() * 1.6;
+        const size = 18 + Math.random() * 22;
+        const colors = ['#bdd470', '#7b9a65', '#4a6741', '#d6e89a'];
+        const c = colors[Math.floor(Math.random() * colors.length)];
+        el.style.cssText = `left:${x}%;animation-duration:${dur}s;`;
+        el.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 20 20" fill="none">
+          <ellipse cx="10" cy="4" rx="4" ry="4" fill="${c}" opacity="0.85"/>
+          <ellipse cx="10" cy="16" rx="4" ry="4" fill="${c}" opacity="0.85"/>
+          <ellipse cx="4" cy="10" rx="4" ry="4" fill="${c}" opacity="0.7"/>
+          <ellipse cx="16" cy="10" rx="4" ry="4" fill="${c}" opacity="0.7"/>
+        </svg>`;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), dur * 1000 + 200);
+      }, i * 80);
+    }
+  }
+
+  function clearConfetti() {
+    document.getElementById('confettiContainer').innerHTML = '';
+  }
+
+  // ---- START ----
+  initBgClovers();
+</script>
+</body>
+</html>
